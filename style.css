@@ -1,0 +1,370 @@
+:root {
+  color-scheme: dark;
+  --bg: linear-gradient(135deg, #07111f 0%, #10193a 100%);
+  --panel: rgba(12, 20, 39, 0.7);
+  --panel-strong: rgba(21, 31, 54, 0.88);
+  --text: #eef4ff;
+  --muted: #8ca0c0;
+  --accent: #8fd0ff;
+  --accent-strong: #5b90ff;
+  --border: rgba(255, 255, 255, 0.14);
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+body.light-theme {
+  color-scheme: light;
+  --bg: linear-gradient(135deg, #f2f6ff 0%, #dfe9ff 100%);
+  --panel: rgba(255, 255, 255, 0.72);
+  --panel-strong: rgba(255, 255, 255, 0.9);
+  --text: #15213a;
+  --muted: #56657e;
+  --accent: #3262ff;
+  --accent-strong: #04b3c3;
+  --border: rgba(0, 0, 0, 0.08);
+  --shadow: 0 24px 45px rgba(45, 78, 126, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.12), transparent 30%);
+  pointer-events: none;
+}
+
+.app-shell {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 2fr 1fr;
+}
+
+.glass-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 24px;
+}
+
+.topbar,
+.search-panel,
+.current-card,
+.forecast-section,
+.sidebar-card {
+  padding: 20px;
+}
+
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar h1,
+.section-heading h3,
+.current-card h2 {
+  margin: 0;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.74rem;
+  color: var(--accent);
+}
+
+.topbar-actions,
+.search-form,
+.current-header,
+.current-main,
+.current-extra,
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-panel {
+  grid-column: 1 / -1;
+}
+
+.search-form input {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 14px 16px;
+  font: inherit;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.search-form button,
+.primary-button,
+.icon-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.icon-button {
+  padding: 10px 12px;
+  font-size: 1.05rem;
+}
+
+.main-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.current-card {
+  animation: fadeIn 0.6s ease;
+}
+
+.current-header,
+.current-main,
+.current-extra {
+  justify-content: space-between;
+}
+
+.weather-summary {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.weather-icon {
+  width: 116px;
+  height: 116px;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.22));
+  animation: float 3.2s ease-in-out infinite;
+}
+
+.temperature {
+  font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+  font-weight: 700;
+  margin: 0;
+}
+
+.weather-description,
+.secondary-text {
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+
+.current-meta,
+.current-extra {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.current-meta div,
+.current-extra div,
+.detail-card {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--panel-strong);
+}
+
+.current-meta span,
+.current-extra span,
+.detail-card .eyebrow {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+}
+
+.details-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.aqi-value {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.forecast-section {
+  animation: fadeIn 0.8s ease;
+}
+
+.forecast-row,
+.daily-forecast {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.forecast-row {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+.forecast-card,
+.daily-card {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--panel-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+}
+
+.daily-card {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  align-items: center;
+  justify-items: start;
+  text-align: left;
+}
+
+.sidebar {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.list button {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.message {
+  min-height: 24px;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.message.error {
+  color: #ff8d8d;
+}
+
+.message.success {
+  color: #9ef2b7;
+}
+
+.loader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 8, 18, 0.6);
+  backdrop-filter: blur(8px);
+  z-index: 999;
+}
+
+.loader.hidden {
+  display: none;
+}
+
+.spinner {
+  width: 56px;
+  height: 56px;
+  border: 5px solid rgba(255,255,255,0.15);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 950px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .app-shell {
+    padding: 16px;
+  }
+
+  .topbar,
+  .current-header,
+  .section-heading,
+  .current-main,
+  .current-extra {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .topbar-actions,
+  .search-form {
+    width: 100%;
+  }
+
+  .search-form {
+    flex-wrap: wrap;
+  }
+
+  .current-meta,
+  .current-extra,
+  .details-grid,
+  .sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .daily-card {
+    grid-template-columns: 1fr;
+  }
+}

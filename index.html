@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nowoczesna aplikacja pogodowa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar glass-card">
+        <div>
+          <p class="eyebrow">Forecast Studio</p>
+          <h1>Dzisiejsza pogoda w jednym miejscu</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="themeToggle" class="icon-button" type="button" aria-label="Przełącz motyw">
+            ☀️
+          </button>
+          <button id="locationButton" class="primary-button" type="button">Użyj mojej lokalizacji</button>
+        </div>
+      </header>
+
+      <section class="search-panel glass-card">
+        <form id="searchForm" class="search-form">
+          <input id="cityInput" type="text" placeholder="Wpisz nazwę miasta" autocomplete="off" />
+          <button type="submit">Szukaj</button>
+        </form>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+      </section>
+
+      <main class="main-grid">
+        <section class="current-card glass-card">
+          <div class="current-header">
+            <div>
+              <p class="eyebrow">Aktualna pogoda</p>
+              <h2 id="cityName">--</h2>
+            </div>
+            <button id="favoriteButton" class="icon-button" type="button" aria-label="Dodaj do ulubionych">
+              ♡
+            </button>
+          </div>
+
+          <div class="current-main">
+            <div class="weather-summary">
+              <img id="weatherIcon" class="weather-icon" src="" alt="Ikona pogody" />
+              <div>
+                <p id="temperature" class="temperature">--</p>
+                <p id="feelsLike" class="secondary-text">Odczuwalnie: --</p>
+                <p id="weatherDescription" class="weather-description">--</p>
+              </div>
+            </div>
+            <div class="current-meta">
+              <div>
+                <span>Wilgotność</span>
+                <strong id="humidity">--</strong>
+              </div>
+              <div>
+                <span>Ciśnienie</span>
+                <strong id="pressure">--</strong>
+              </div>
+              <div>
+                <span>Wiatr</span>
+                <strong id="wind">--</strong>
+              </div>
+              <div>
+                <span>Zachmurzenie</span>
+                <strong id="clouds">--</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="current-extra">
+            <div>
+              <span>Widoczność</span>
+              <strong id="visibility">--</strong>
+            </div>
+            <div>
+              <span>Ostatnia aktualizacja</span>
+              <strong id="updatedAt">--</strong>
+            </div>
+            <div>
+              <span>Wschód / Zachód</span>
+              <strong id="sunTimes">--</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="details-grid">
+          <article class="glass-card detail-card">
+            <p class="eyebrow">Jakość powietrza</p>
+            <div id="airQuality" class="air-quality">
+              <span class="aqi-value">--</span>
+              <p class="secondary-text">Brak danych</p>
+            </div>
+          </article>
+
+          <article class="glass-card detail-card">
+            <p class="eyebrow">Wykres temperatury</p>
+            <canvas id="temperatureChart"></canvas>
+          </article>
+        </section>
+
+        <section class="glass-card forecast-section">
+          <div class="section-heading">
+            <h3>Prognoza godzinowa</h3>
+            <p>Najbliższe 24 godziny</p>
+          </div>
+          <div id="hourlyForecast" class="forecast-row"></div>
+        </section>
+
+        <section class="glass-card forecast-section">
+          <div class="section-heading">
+            <h3>Prognoza 7 dni</h3>
+            <p>Temperatury dzienne i warunki</p>
+          </div>
+          <div id="dailyForecast" class="daily-forecast"></div>
+        </section>
+      </main>
+
+      <aside class="sidebar">
+        <section class="glass-card sidebar-card">
+          <div class="section-heading">
+            <h3>Ostatnio wyszukiwane</h3>
+          </div>
+          <ul id="recentSearches" class="list"></ul>
+        </section>
+
+        <section class="glass-card sidebar-card">
+          <div class="section-heading">
+            <h3>Ulubione miasta</h3>
+          </div>
+          <ul id="favoriteList" class="list"></ul>
+        </section>
+      </aside>
+    </div>
+
+    <div id="loader" class="loader hidden">
+      <div class="spinner"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
