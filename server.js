@@ -37,6 +37,15 @@ function getMimeType(filePath) {
   return mimeTypes[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
 }
 
+function getCacheControl(filePath) {
+  const extension = path.extname(filePath).toLowerCase();
+  if (['.html', '.js', '.css', '.json', '.map', '.svg', '.webmanifest'].includes(extension)) {
+    return 'no-store, no-cache, must-revalidate, max-age=0';
+  }
+
+  return 'public, max-age=31536000, immutable';
+}
+
 function getLocalIPs() {
   const interfaces = os.networkInterfaces();
   const addresses = [];
@@ -53,13 +62,19 @@ function getLocalIPs() {
 async function serveFile(filePath, res) {
   try {
     const fileData = await fs.promises.readFile(filePath);
-    res.writeHead(200, { 'Content-Type': getMimeType(filePath) });
+    res.writeHead(200, {
+      'Content-Type': getMimeType(filePath),
+      'Cache-Control': getCacheControl(filePath),
+    });
     res.end(fileData);
   } catch (error) {
     if (error.code === 'ENOENT') {
       const indexFile = path.join(root, 'index.html');
       const indexData = await fs.promises.readFile(indexFile);
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      });
       res.end(indexData);
     } else {
       res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
