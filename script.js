@@ -21,6 +21,8 @@ const searchForm = document.getElementById("searchForm");
 const cityInput = document.getElementById("cityInput");
 const messageEl = document.getElementById("message");
 const loader = document.getElementById("loader");
+const installBanner = document.getElementById("installBanner");
+const installButton = document.getElementById("installButton");
 const themeToggle = document.getElementById("themeToggle");
 const locationButton = document.getElementById("locationButton");
 const favoriteButton = document.getElementById("favoriteButton");
@@ -51,6 +53,9 @@ function init() {
   loadFavorites();
   loadRecentSearches();
   bindEvents();
+  registerServiceWorker();
+  initInstallPrompt();
+  registerOnlineStatusHandlers();
   fetchWeatherForCity(DEFAULT_CITY);
 }
 
@@ -70,6 +75,55 @@ function bindEvents() {
   locationButton.addEventListener("click", getUserLocation);
 
   favoriteButton.addEventListener("click", toggleFavoriteCity);
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) {
+    return;
+  }
+
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+      console.warn("Service worker nie został zarejestrowany.");
+    });
+  });
+}
+
+function initInstallPrompt() {
+  let deferredPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    installBanner.classList.remove("hidden");
+  });
+
+  installButton.addEventListener("click", async () => {
+    if (!deferredPrompt) {
+      return;
+    }
+
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") {
+      installBanner.classList.add("hidden");
+    }
+    deferredPrompt = null;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installBanner.classList.add("hidden");
+  });
+}
+
+function registerOnlineStatusHandlers() {
+  window.addEventListener("online", () => {
+    showMessage("Połączenie przywrócono. Możesz pobrać aktualne dane pogodowe.", "success");
+  });
+
+  window.addEventListener("offline", () => {
+    showMessage("Jesteś offline. Zapisane dane są dostępne, ale pobranie nowych informacji pogodowych wymaga internetu.", "warning");
+  });
 }
 
 function isApiConfigured() {
@@ -269,13 +323,20 @@ async function getUserLocation() {
     }
 
     const position = await new Promise((resolve, reject) => {
-      navigator.geolocation.getCurrentPosition(resolve, reject);
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      });
     });
 
     const { latitude, longitude } = position.coords;
-    const weatherData = await fetchJson(`${WEATHER_URL}?lat=${latitude}&lon=${longitude}&units=metric&lang=pl&appid=${API_KEY}`);
-    const forecastData = await fetchJson(`${FORECAST_URL}?lat=${latitude}&lon=${longitude}&units=metric&lang=pl&appid=${API_KEY}`);
-    const geoData = await fetchJson(`${GEO_URL}?lat=${latitude}&lon=${longitude}&limit=1&appid=${API_KEY}`);
+    const [weatherData, forecastData, geoData] = await Promise.all([
+      fetchJson(`${WEATHER_URL}?lat=${latitude}&lon=${longitude}&units=metric&lang=pl&appid=${API_KEY}`),
+      fetchJson(`${FORECAST_URL}?lat=${latitude}&lon=${longitude}&units=metric&lang=pl&appid=${API_KEY}`),
+      fetchJson(`${GEO_URL.replace("/direct", "/reverse")}?lat=${latitude}&lon=${longitude}&limit=1&appid=${API_KEY}`),
+    ]);
+
     const city = geoData[0] || { name: "Twoja lokalizacja", country: "" };
 
     let airQuality = null;
@@ -288,14 +349,14 @@ async function getUserLocation() {
 
     const normalizedForecast = buildForecastFromList(forecastData.list || []);
 
-    state.currentCity = { name: city.name, country: city.country };
+    state.currentCity = { name: city.name || "Twoja lokalizacja", country: city.country || "" };
     state.currentWeather = normalizeWeatherResponse(weatherData, airQuality);
     state.hourly = normalizedForecast.hourly;
     state.daily = normalizedForecast.daily;
 
-    addRecentCity(city.name);
+    addRecentCity(state.currentCity.name);
     renderAll();
-    showMessage("Pobrano pogodę dla Twojej lokalizacji.", "success");
+    showMessage(`Pobrano pogodę dla ${state.currentCity.name}.`, "success");
   } catch (error) {
     if (!isApiConfigured()) {
       const demoWeather = buildDemoWeather("Twoja lokalizacja");
@@ -309,7 +370,7 @@ async function getUserLocation() {
       return;
     }
 
-    const userMessage = error.message || "Nie udało się otrzymać lokalizacji lub pobrać danych.";
+    const userMessage = getLocationErrorMessage(error);
     showMessage(userMessage, "error");
   } finally {
     hideLoader();
@@ -414,6 +475,7 @@ function renderAirQuality() {
 function renderChart() {
   const labels = state.hourly.map((item) => formatHour(item.dt));
   const data = state.hourly.map((item) => Math.round(item.temp));
+  const isSmallScreen = window.innerWidth <= 480;
 
   if (state.chart) {
     state.chart.destroy();
@@ -431,23 +493,46 @@ function renderChart() {
           backgroundColor: "rgba(143, 208, 255, 0.2)",
           tension: 0.35,
           fill: true,
-          pointRadius: 4,
+          borderWidth: isSmallScreen ? 2 : 3,
+          pointRadius: isSmallScreen ? 2.5 : 4,
+          pointHoverRadius: isSmallScreen ? 3.5 : 5,
+          pointBackgroundColor: "#8fd0ff",
         },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: false,
       plugins: {
         legend: { display: false },
+        tooltip: {
+          enabled: true,
+          callbacks: {
+            label: (context) => `${context.raw}°C`,
+          },
+        },
       },
       scales: {
         y: {
           beginAtZero: false,
-          ticks: { color: "#8ca0c0" },
+          ticks: {
+            color: "#8ca0c0",
+            maxTicksLimit: isSmallScreen ? 5 : 8,
+            font: { size: isSmallScreen ? 10 : 12 },
+          },
+          grid: { color: "rgba(140, 160, 192, 0.18)" },
         },
         x: {
-          ticks: { color: "#8ca0c0" },
+          ticks: {
+            color: "#8ca0c0",
+            maxTicksLimit: isSmallScreen ? 4 : 8,
+            autoSkip: true,
+            maxRotation: 0,
+            minRotation: 0,
+            font: { size: isSmallScreen ? 10 : 12 },
+          },
+          grid: { display: false },
         },
       },
     },
@@ -587,24 +672,51 @@ function clearMessage() {
 }
 
 async function fetchJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) {
-    let message = `Błąd API: ${response.status}`;
-    const contentType = response.headers.get("content-type") || "";
-    if (contentType.includes("application/json")) {
-      const errorData = await response.json();
-      if (errorData.message) {
-        message += `: ${errorData.message}`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      let message = `Błąd API: ${response.status}`;
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const errorData = await response.json();
+        if (errorData.message) {
+          message += `: ${errorData.message}`;
+        }
+      } else {
+        const text = await response.text();
+        if (text) {
+          message += `: ${text}`;
+        }
       }
-    } else {
-      const text = await response.text();
-      if (text) {
-        message += `: ${text}`;
-      }
+      throw new Error(message);
     }
-    throw new Error(message);
+    return response.json();
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error("Brak połączenia z internetem lub problem z dostępem do API.");
+    }
+    throw error;
   }
-  return response.json();
+}
+
+function getLocationErrorMessage(error) {
+  if (error?.code === 1) {
+    return "Dostęp do lokalizacji został odrzucony. Włącz lokalizację w ustawieniach przeglądarki lub wpisz miasto ręcznie.";
+  }
+
+  if (error?.code === 2) {
+    return "Nie można uzyskać lokalizacji. Sprawdź połączenie z internetem lub ustawienia geolokalizacji.";
+  }
+
+  if (error?.code === 3) {
+    return "Upłynął limit czasu na pobranie lokalizacji. Spróbuj ponownie.";
+  }
+
+  if (error?.message) {
+    return error.message;
+  }
+
+  return "Nie udało się pobrać pogody dla Twojej lokalizacji.";
 }
 
 function formatTime(timestamp) {

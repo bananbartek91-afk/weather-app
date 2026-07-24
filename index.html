@@ -11,6 +11,12 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#07111f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Forecast Studio" />
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.svg" />
   </head>
   <body>
     <div class="app-shell">
@@ -103,7 +109,9 @@
 
           <article class="glass-card detail-card">
             <p class="eyebrow">Wykres temperatury</p>
-            <canvas id="temperatureChart"></canvas>
+            <div class="chart-shell">
+              <canvas id="temperatureChart"></canvas>
+            </div>
           </article>
         </section>
 
@@ -143,6 +151,15 @@
 
     <div id="loader" class="loader hidden">
       <div class="spinner"></div>
+    </div>
+
+    <div id="installBanner" class="install-banner hidden" role="dialog" aria-live="polite">
+      <div>
+        <p class="eyebrow">PWA</p>
+        <h3>Zainstaluj aplikację</h3>
+        <p>Dodaj Forecast Studio na ekran główny i korzystaj z niej jak z normalnej aplikacji.</p>
+      </div>
+      <button id="installButton" type="button">Zainstaluj aplikację</button>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

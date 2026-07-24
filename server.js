@@ -7,6 +7,17 @@ const port = parseInt(process.env.PORT, 10) || 5500;
 const host = '0.0.0.0';
 const root = path.resolve(__dirname);
 
+function getPublicUrl(req) {
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const forwardedHost = req.headers['x-forwarded-host'];
+
+  if (forwardedProto && forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+
+  return `http://localhost:${port}`;
+}
+
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
