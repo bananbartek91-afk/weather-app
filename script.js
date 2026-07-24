@@ -83,10 +83,37 @@ function registerServiceWorker() {
   }
 
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+    navigator.serviceWorker.register("./service-worker.js").then((registration) => {
+      if (registration.waiting) {
+        handleServiceWorkerUpdate(registration);
+      }
+
+      registration.addEventListener("updatefound", () => {
+        const newWorker = registration.installing;
+        if (!newWorker) {
+          return;
+        }
+
+        newWorker.addEventListener("statechange", () => {
+          if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+            handleServiceWorkerUpdate(registration);
+          }
+        });
+      });
+    }).catch(() => {
       console.warn("Service worker nie został zarejestrowany.");
     });
   });
+}
+
+function handleServiceWorkerUpdate(registration) {
+  const message = "Dostępna jest nowa wersja aplikacji. Zostanie odświeżona automatycznie.";
+  showMessage(message, "success");
+
+  if (registration.waiting) {
+    registration.waiting.postMessage({ type: "SKIP_WAITING" });
+    window.location.reload();
+  }
 }
 
 function initInstallPrompt() {

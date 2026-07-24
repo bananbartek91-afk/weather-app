@@ -1,4 +1,4 @@
-const CACHE_NAME = 'forecast-studio-v1';
+const CACHE_NAME = 'forecast-studio-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -21,6 +21,12 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
   );
   self.clients.claim();
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {
